@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prática sobre Análise Estática</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; color: #222; }
+    h1, h2, h3 { color: #0b3d91; }
+    code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+    pre { background: #f4f4f4; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Prática sobre Análise Estática</h1>
+  <h2>1. Introdução</h2>
+  <p>A análise estática é uma técnica de revisão de código que busca identificar possíveis problemas sem executar o software. Diferentemente dos testes dinâmicos, ela é realizada diretamente sobre o código-fonte, permitindo encontrar vulnerabilidades, erros lógicos e más práticas de programação ainda na fase de desenvolvimento.</p>
+
+  <h2>2. Objetivo</h2>
+  <p>Realizar uma prática de análise estática utilizando a ferramenta Semgrep para identificar problemas de segurança e qualidade em um código Python com vulnerabilidades intencionais.</p>
+
+  <h2>3. Materiais Utilizados</h2>
+  <ul>
+    <li>Python 3.11</li>
+    <li>Semgrep 1.168.0</li>
+    <li>Arquivo de regras: regras_seguranca.yaml</li>
+    <li>Aplicação exemplo: app_vulneravel.py</li>
+  </ul>
+
+  <h2>4. Passo a Passo</h2>
+  <ol>
+    <li>Instalar o Semgrep com o comando <code>python -m pip install semgrep</code>.</li>
+    <li>Salvar o código vulnerável em <code>app_vulneravel.py</code>.</li>
+    <li>Salvar as regras em <code>regras_seguranca.yaml</code>.</li>
+    <li>Executar o comando <code>semgrep --config=regras_seguranca.yaml app_vulneravel.py</code>.</li>
+    <li>Registrar os alertas encontrados e interpretar cada risco.</li>
+  </ol>
+
+  <h2>5. Resultados Esperados</h2>
+  <p>O Semgrep deve apontar problemas como:</p>
+  <ul>
+    <li>SQL Injection</li>
+    <li>Command Injection</li>
+    <li>XSS</li>
+    <li>Path Traversal</li>
+    <li>Credenciais hardcoded</li>
+    <li>Uso inseguro de YAML e pickle</li>
+    <li>MD5 para senhas</li>
+    <li>Debug habilitado no Flask</li>
+  </ul>
+
+  <h2>6. Conclusão</h2>
+  <p>A análise estática é uma ferramenta essencial para aumentar a segurança e a qualidade do software, pois permite encontrar vulnerabilidades antes da implementação ou do lançamento do sistema.</p>
+</body>
+</html>

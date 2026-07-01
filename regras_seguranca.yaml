@@ -1,0 +1,152 @@
+rules:
+
+  - id: subprocess-shell-true
+    patterns:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: >
+      subprocess chamado com shell=True detectado em $FUNC. Isso permite
+      injeção de comandos se o argumento vier de input externo.
+      Use shell=False e passe os argumentos como lista.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-78
+
+  - id: sql-injection-string-concat
+    patterns:
+      - pattern: $CURSOR.execute($QUERY + ...)
+      - pattern-not: $CURSOR.execute("...", ...)
+    message: >
+      Query SQL construída por concatenação de strings detectada.
+      Isso pode permitir SQL Injection. Use prepared statements:
+      cursor.execute("SELECT ... WHERE x=?", (valor,))
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-89
+
+  - id: sql-injection-fstring
+    pattern: |
+      $CURSOR.execute(f"...")
+    message: >
+      f-string usada em query SQL. Isso permite SQL Injection.
+      Use parâmetros: cursor.execute("SELECT ... WHERE x=?", (valor,))
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-89
+
+  - id: pickle-loads-unsafe
+    patterns:
+      - pattern: pickle.loads(...)
+    message: >
+      pickle.loads() com dados externos permite execução de código
+      arbitrário (RCE). Use json.loads() para dados de usuário.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-502
+
+  - id: yaml-load-unsafe
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load(..., Loader=yaml.FullLoader)
+      - pattern-not: yaml.safe_load(...)
+    message: >
+      yaml.load() sem Loader seguro permite execução de código Python
+      arbitrário. Use yaml.safe_load() ou yaml.load(..., Loader=yaml.SafeLoader).
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-502
+
+  - id: hardcoded-password-assignment
+    patterns:
+      - pattern-either:
+          - pattern: password = "..."
+          - pattern: PASSWORD = "..."
+          - pattern: DB_PASSWORD = "..."
+          - pattern: senha = "..."
+    message: >
+      Senha hardcoded detectada. Credenciais no código-fonte ficam
+      expostas no histórico do git. Use variáveis de ambiente:
+      os.environ.get("DB_PASSWORD")
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-259
+
+  - id: hardcoded-secret-key
+    patterns:
+      - pattern-either:
+          - pattern: $APP.secret_key = "..."
+          - pattern: SECRET_KEY = "..."
+          - pattern: API_KEY = "..."
+    message: >
+      Chave secreta ou API key hardcoded detectada. Use variáveis de
+      ambiente para segredos: os.environ.get("SECRET_KEY")
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-259
+
+  - id: insecure-hash-md5
+    patterns:
+      - pattern: hashlib.md5(...)
+    message: >
+      MD5 é criptograficamente quebrado e não deve ser usado para
+      senhas ou verificação de integridade. Use hashlib.sha256() para
+      checksums ou bcrypt/argon2 para senhas.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-327
+
+  - id: flask-debug-true
+    patterns:
+      - pattern: $APP.run(..., debug=True, ...)
+    message: >
+      Flask rodando com debug=True expõe stacktraces completos e o
+      Werkzeug debugger interativo, que permite RCE. Nunca use em
+      produção. Use variável de ambiente: debug=os.environ.get("DEBUG", False)
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: CWE-94
+
+  - id: path-traversal-open
+    patterns:
+      - pattern: open($BASE + $INPUT, ...)
+    message: >
+      Caminho de arquivo construído com concatenação de strings pode
+      permitir Path Traversal (ex: ../../etc/passwd). Valide e normalize
+      o caminho com os.path.abspath() e verifique se está dentro do diretório permitido.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-22
+
+  - id: render-template-string-xss
+    patterns:
+      - pattern: render_template_string($TMPL + ...)
+      - pattern: render_template_string("..." + ...)
+    message: >
+      render_template_string com concatenação de strings permite XSS e
+      Server-Side Template Injection (SSTI). Use {{ variavel }} dentro
+      do template e passe o valor como argumento nomeado.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: CWE-79
